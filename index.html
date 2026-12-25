@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d6L8leHsVXC1yy+Y28lnXiRE75WaIo27HscxIFCeg0Y=' 'sha256-NoU/Dnbi5OGAquymXjfkFVOL2ah5I3rZbZm/RB0iugk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' blob: data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Panora</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -9,6 +10,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="referrer" content="no-referrer">
 <meta name="claude:search" content="Panora ist ein Foto-Editor für Instagram-Posts im Browser mit freiem Studio für Karussells bis 20 Slides, Ebenen, Text, Stickern, Hintergründen und Profilraster. Man lädt ein Foto, schneidet es auf 1:1, 4:5, 9:16 oder 1,91:1 zu, zieht es als nahtloses Panorama-Karussell über bis zu zehn Slides und ergänzt Filter, Farbanpassungen, Text und Rahmen. Die Slides werden einzeln als JPG oder gesammelt als ZIP gespeichert. Dazu kommt ein Bereich mit Post-Designs mit mehreren Foto-Feldern: Filmstreifen-Jahresrückblick, Ticket, Frischgrün, Briefmarke, Laubplakat und Schwarz, mit Monats-, Konzert- und Urlaubsposts. Ähnlich wie Karussell- und Collage-Apps für Social Media.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Anton&family=Playfair+Display:ital,wght@0,500;1,500&family=Barlow+Condensed:wght@600&family=Space+Mono&family=Caveat:wght@600&family=Unbounded:wght@800&family=Syne:wght@800&family=DM+Sans:wght@700&family=Playfair+Display:wght@700&family=Bebas+Neue&family=Archivo+Black&family=Fraunces:wght@700&family=Instrument+Serif&family=Abril+Fatface&family=Courier+Prime:wght@400;700&family=Permanent+Marker&family=Pacifico&family=Righteous&family=Rubik+Mono+One&family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
@@ -590,7 +592,7 @@ $('save').onclick=async()=>{
 let zipBase='Panora';
 function showOuts(list,title,base){outs.forEach(o=>URL.revokeObjectURL(o.url));outs=list;zipBase=base||'Panora';
   $('dlgT').textContent=title;
-  $('outs').innerHTML=outs.map((o,i)=>`<figure><img src="${o.url}" alt="${o.label}"><small style="font-size:13px;color:var(--mute)">${o.label}${o.note?' · '+o.note:''}</small><button type="button" data-i="${i}">Speichern</button></figure>`).join('');
+  $('outs').innerHTML=outs.map((o,i)=>`<figure><img src="${o.url}" alt="${esc(o.label)}"><small style="font-size:13px;color:var(--mute)">${esc(o.label)}${o.note?' · '+esc(o.note):''}</small><button type="button" data-i="${i}">Speichern</button></figure>`).join('');
   $('saveAll').hidden=outs.length==1;$('saveZip').hidden=outs.length==1;$('msg').textContent='';$('dlg').showModal()}
 let dl=null;
 const webDl={async save({filename,data}){const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000)}};
@@ -997,6 +999,7 @@ try { Object.assign(SET, JSON.parse(localStorage.getItem('panora-settings') || '
 const saveSet = () => { try { localStorage.setItem('panora-settings', JSON.stringify(SET)); } catch {} };
 let BRAND = {colors: ['#ff5a36', '#111111', '#f1e9dc'], fonts: ['Anton', 'Manrope'], logos: []};
 try { Object.assign(BRAND, JSON.parse(localStorage.getItem('panora-brand') || '{}')); } catch {}
+BRAND.colors = (Array.isArray(BRAND.colors) ? BRAND.colors : []).filter(c => typeof c == 'string' && /^(#[0-9a-f]{3,8}|rgba?\([\d.,\s]+\))$/i.test(c)); BRAND.fonts = Array.isArray(BRAND.fonts) ? BRAND.fonts.filter(f => typeof f == 'string' && !/[<>"'`&]/.test(f)) : []; BRAND.logos = Array.isArray(BRAND.logos) ? BRAND.logos.filter(v => /^[A-Za-z0-9_-]{1,64}$/.test(v)) : [];
 const saveBrand = () => { try { localStorage.setItem('panora-brand', JSON.stringify(BRAND)); } catch {} };
 
 // ---------- Projekt-Modell ----------
@@ -1339,8 +1342,32 @@ function sTab(k) { if (k == 'tpl') { setMode('i'); return; } k = sAlias[k] || k;
 const sOpenG = new Set(['Fotos', 'Collage', 'Text', 'Effekte und Filter', 'Füllung', 'Linienfarbe', 'Widget', 'Pinsel', 'Format und Slides']);
 function grp(h) { let first = true; h = h.replace(/<h3>(.*?)<\/h3>/g, (m, t) => { const r = (first ? '' : '</details>') + `<details class="grp" data-g="${t}"${sOpenG.has(t) ? ' open' : ''}><summary>${t}</summary>`; first = false; return r; }); return first ? h : h + '</details>'; }
 document.addEventListener('toggle', e => { const d = e.target; if (d.classList && d.classList.contains('grp')) d.open ? sOpenG.add(d.dataset.g) : sOpenG.delete(d.dataset.g); }, true);
+// ---------- Sicherheit: Prüfung fremder Daten ----------
+const isColor = c => typeof c == 'string' && /^(#[0-9a-f]{3,8}|rgba?\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*(,\s*[\d.]+\s*)?\))$/i.test(c.trim());
+const okId = v => typeof v == 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(v);
+const FREE_TEXT = new Set(['name', 'text', 'caption', 'label', 'datestamp', 'n', 'd']);
+const COLOR_KEYS = new Set(['fill', 'fill2', 'stroke', 'color', 'bgColor', 'strokeColor', 'lc', 'c1', 'c2', 'texColor', 'ph']);
+// Bereinigt beliebige Objekte aus Dateien: nur einfache Werte, keine Zeichen, die HTML oder Attribute aufbrechen
+function cleanVal(v, k, depth = 0) {
+  if (depth > 6) return undefined;
+  if (v === null || typeof v == 'boolean') return v;
+  if (typeof v == 'number') return Number.isFinite(v) ? Math.max(-1e6, Math.min(1e6, v)) : undefined;
+  if (typeof v == 'string') { if (FREE_TEXT.has(k)) return v.slice(0, k == 'caption' ? 2200 : 2000); if (COLOR_KEYS.has(k)) return isColor(v) ? v : undefined;
+    return v.length <= 80 && !/[<>"'`&\\]/.test(v) ? v : undefined; }
+  if (Array.isArray(v)) return v.slice(0, 5000).map(x => cleanVal(x, k, depth + 1)).filter(x => x !== undefined);
+  if (typeof v == 'object') { const o = {}; for (const [kk, vv] of Object.entries(v).slice(0, 200)) { if (kk == '__proto__' || kk == 'constructor' || kk == 'prototype' || !/^[A-Za-z0-9_]{1,30}$/.test(kk)) continue; const c = cleanVal(vv, kk, depth + 1); if (c !== undefined) o[kk] = c; } return o; }
+  return undefined; }
+const LTYPES = new Set(['image', 'text', 'shape', 'widget', 'draw']);
+function cleanProject(raw) { const P = cleanVal(raw, '', 0); if (!P || typeof P != 'object' || Array.isArray(P)) return null;
+  const Q = newProject(); Q.id = okId(P.id) ? P.id : Q.id; Q.name = typeof P.name == 'string' ? P.name.slice(0, 120) : 'Projekt'; Q.caption = typeof P.caption == 'string' ? P.caption : '';
+  Q.format = SFORMATS[P.format] ? P.format : '4:5'; Q.arrange = P.arrange == 'grid' ? 'grid' : 'row'; Q.slides = Math.max(1, Math.min(20, Math.round(+P.slides || 1)));
+  if (P.bg && typeof P.bg == 'object') Object.assign(Q.bg, P.bg); if (!['solid', 'gradient', 'texture', 'image'].includes(Q.bg.type)) Q.bg.type = 'solid';
+  Q.layers = (Array.isArray(P.layers) ? P.layers : []).filter(L => L && typeof L == 'object' && LTYPES.has(L.type)).slice(0, 400).map(L => { const B = base({}); Object.assign(B, L); if (!okId(B.id)) B.id = nid(); if (B.pid && !okId(B.pid)) delete B.pid;
+    for (const k of ['x', 'y', 'w', 'h', 'rot', 'op', 'size', 'radius']) if (B[k] !== undefined && typeof B[k] != 'number') delete B[k]; if (!(B.w > 0)) B.w = 400; if (!(B.h > 0)) B.h = 400; if (typeof B.x != 'number') B.x = 0; if (typeof B.y != 'number') B.y = 0;
+    if (B.font && !SFONTS.some(f => f[0] == B.font)) B.font = 'Manrope'; if (B.type == 'text' && typeof B.text != 'string') B.text = ''; return B; });
+  return Q; }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-function swatches(id, cur) { const list = [...new Set([...BRAND.colors, ...SPALETTE])]; return `<div class="row sws" data-for="${id}">${list.map(c => `<button type="button" class="sw${c == cur ? ' on' : ''}" data-c="${c}" style="background:${c}" aria-label="Farbe ${c}"></button>`).join('')}<label class="sw pick" title="Eigene Farbe"><input type="color" data-for="${id}" value="${/^#[0-9a-f]{6}$/i.test(cur) ? cur : '#ffffff'}">＋</label></div>`; }
+function swatches(id, cur) { const list = [...new Set([...BRAND.colors, ...SPALETTE])]; return `<div class="row sws" data-for="${id}">${list.filter(isColor).map(c => `<button type="button" class="sw${c == cur ? ' on' : ''}" data-c="${c}" style="background:${c}" aria-label="Farbe ${c}"></button>`).join('')}<label class="sw pick" title="Eigene Farbe"><input type="color" data-for="${id}" value="${/^#[0-9a-f]{6}$/i.test(cur) ? cur : '#ffffff'}">＋</label></div>`; }
 const sl = (id, label, min, max, step, val, fmt = v => Math.round(v)) => `<label class="sl">${label}<input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"><output>${fmt(+val)}</output></label>`;
 
 // Hinzufügen
@@ -1352,7 +1379,7 @@ function sAddUI() {
   <h3>Widgets</h3><div class="row">${WIDGETS.map((w, i) => `<button type="button" data-wg="${i}">${esc(w.n)}</button>`).join('')}</div>
   <h3>Zeichnen</h3><div class="row"><button type="button" id="a_draw">${sTool == 'draw' ? 'Zeichnen beenden' : 'Pinsel aktivieren'}</button></div>
   <div id="drawopts" ${sTool == 'draw' ? '' : 'hidden'}>${swatches('draw', SET_DRAW.color)}${sl('d_w', 'Stärke', 2, 80, 1, SET_DRAW.w)}${sl('d_op', 'Deckkraft', .1, 1, .05, SET_DRAW.op, v => Math.round(v * 100))}</div>
-  ${BRAND.logos.length ? `<h3>Deine Logos</h3><div class="row">${BRAND.logos.map(id => `<button type="button" data-logo="${id}">Logo einfügen</button>`).join('')}</div>` : ''}`);
+  ${BRAND.logos.length ? `<h3>Deine Logos</h3><div class="row">${BRAND.logos.filter(okId).map(id => `<button type="button" data-logo="${id}">Logo einfügen</button>`).join('')}</div>` : ''}`);
   collDraw($('sp_add'));
   $('sp_add').querySelectorAll('canvas[data-prev]').forEach(c => { const g = c.getContext('2d'); g.translate(40, 30); g.fillStyle = '#ff5a36'; g.strokeStyle = '#ff5a36'; g.lineWidth = 3; const p = shapePath(c.dataset.prev, 50, c.dataset.prev == 'line' ? 6 : 40, 8); g.fill(p); });
   $('sp_add').querySelectorAll('canvas[data-sti]').forEach(c => { const s = STICKERS[+c.dataset.sti], g = c.getContext('2d'), k = Math.min(70 / s.w, 50 / s.h); g.translate(40, 30); g.scale(k, k); const L = {shape: s.shape, fill: s.fill, stroke: s.stroke, sw: s.sw, label: s.label, lc: s.lc}; const p = shapePath(s.shape, s.w, s.h);
@@ -1384,7 +1411,7 @@ function sPropsUI() { if (sCur != 'prop') { if (sSel && innerWidth >= 900) sTab(
     <h3>Anpassen</h3>${ADJ.map(([k, n, a, b]) => sl('p_adj_' + k, n, a, b, .01, (L.adj || {})[k] || 0, v => Math.round(v * 100))).join('')}${sl('p_grain', 'Körnung', 0, 1, .01, L.grain || 0, v => Math.round(v * 100))}
     <label class="fld">Datumsstempel (leer = aus)<input type="text" id="p_date" value="${esc(L.datestamp || '')}" placeholder="z. B. '26 12 25"></label>`; }
   if (L.type == 'text') { h += `<h3>Text</h3><label class="fld">Text<textarea id="p_text">${esc(L.text)}</textarea></label>
-    <label class="fld">Schrift<select id="p_font">${[...new Set([...BRAND.fonts, ...SFONTS.map(f => f[0])])].map(f => `<option${f == L.font ? ' selected' : ''}>${f}</option>`).join('')}</select></label>
+    <label class="fld">Schrift<select id="p_font">${[...new Set([...BRAND.fonts, ...SFONTS.map(f => f[0])])].map(f => `<option${f == L.font ? ' selected' : ''}>${esc(f)}</option>`).join('')}</select></label>
     ${sl('p_size', 'Größe', 8, 600, 1, L.size)}${sl('p_ls', 'Zeichenabstand', -.05, .5, .01, L.ls || 0, v => Math.round(v * 100))}${sl('p_lh', 'Zeilenhöhe', .7, 2.5, .01, L.lh || 1.2, v => v.toFixed(2))}
     <h3>Farbe und Stil</h3>${swatches('color', L.color)}
     <div class="row"><button type="button" data-al="left" class="${L.align == 'left' ? 'on' : ''}">Links</button><button type="button" data-al="center" class="${L.align == 'center' ? 'on' : ''}">Mitte</button><button type="button" data-al="right" class="${L.align == 'right' ? 'on' : ''}">Rechts</button>
@@ -1443,8 +1470,8 @@ pEl.addEventListener('change', e => { const L = sLayer(); if (!L) return; if (e.
 
 // Ebenenliste
 function sLayersUI() { if (sCur != 'layers' || !SP) return; const el = $('sp_layers'); const ic = {image: 'Foto', text: 'Text', shape: 'Form', widget: 'Widget', draw: 'Zeichnung'};
-  el.innerHTML = SP.layers.length ? `<ol class="lyr">${[...SP.layers].reverse().map(L => `<li class="${L.id == sSel ? 'on' : ''}" data-id="${L.id}"><button type="button" data-sel="${L.id}" class="nm"><small>${ic[L.type]}</small>${esc((L.type == 'text' ? L.text : L.name) || '').slice(0, 28)}</button>
-    <button type="button" data-hide="${L.id}" aria-label="${L.hidden ? 'Einblenden' : 'Ausblenden'}">${L.hidden ? 'Aus' : 'An'}</button><button type="button" data-lk="${L.id}" aria-label="Sperren">${L.locked ? 'Gesperrt' : 'Frei'}</button><button type="button" data-up="${L.id}" aria-label="Nach vorn">▲</button><button type="button" data-dn="${L.id}" aria-label="Nach hinten">▼</button></li>`).join('')}</ol>` : '<p class="empty">Noch keine Ebenen.</p>'; }
+  el.innerHTML = SP.layers.length ? `<ol class="lyr">${[...SP.layers].reverse().map(L => `<li class="${L.id == sSel ? 'on' : ''}" data-id="${esc(L.id)}"><button type="button" data-sel="${esc(L.id)}" class="nm"><small>${ic[L.type]}</small>${esc((L.type == 'text' ? L.text : L.name) || '').slice(0, 28)}</button>
+    <button type="button" data-hide="${esc(L.id)}" aria-label="${L.hidden ? 'Einblenden' : 'Ausblenden'}">${L.hidden ? 'Aus' : 'An'}</button><button type="button" data-lk="${esc(L.id)}" aria-label="Sperren">${L.locked ? 'Gesperrt' : 'Frei'}</button><button type="button" data-up="${L.id}" aria-label="Nach vorn">▲</button><button type="button" data-dn="${L.id}" aria-label="Nach hinten">▼</button></li>`).join('')}</ol>` : '<p class="empty">Noch keine Ebenen.</p>'; }
 $('sp_layers').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const id = Object.values(b.dataset)[0], L = SP.layers.find(l => l.id == id), i = SP.layers.indexOf(L); if (!L) return;
   if (b.dataset.sel) { sSel = id; sCrop = false; sReq(); sLayersUI(); return; }
   if (b.dataset.hide) L.hidden = !L.hidden; if (b.dataset.lk) L.locked = !L.locked;
@@ -1474,7 +1501,7 @@ async function sProjUI() { const idx = (await kvGet('sp-index')) || [];
   <div class="row"><span class="empty" id="pj_cnt"></span><span style="flex:1"></span><button type="button" id="pj_copy">Kopieren</button></div>
   <div class="row"><button type="button" class="pri" id="pj_prev">Vorschau wie bei Instagram</button></div>
   <h3>Deine Projekte</h3><div class="row"><button type="button" id="pj_new">Neues Projekt</button><button type="button" id="pj_dupl">Projekt duplizieren</button></div>
-  <ol class="lyr">${idx.map(p => `<li class="${p.id == SP.id ? 'on' : ''}"><button type="button" class="nm" data-open="${p.id}"><small>${p.format} · ${p.slides}</small>${esc(p.name)}</button><button type="button" data-ren="${p.id}">Umbenennen</button><button type="button" data-rm="${p.id}">Löschen</button></li>`).join('')}</ol>`; capCount(); }
+  <ol class="lyr">${idx.map(p => `<li class="${p.id == SP.id ? 'on' : ''}"><button type="button" class="nm" data-open="${esc(p.id)}"><small>${esc(p.format)} · ${esc(p.slides)}</small>${esc(p.name)}</button><button type="button" data-ren="${esc(p.id)}">Umbenennen</button><button type="button" data-rm="${esc(p.id)}">Löschen</button></li>`).join('')}</ol>`; capCount(); }
 function capCount() { const v = $('pj_cap')?.value || '', tags = (v.match(/#[\p{L}\p{N}_]+/gu) || []).length; if ($('pj_cnt')) $('pj_cnt').textContent = `${v.length} / 2200 Zeichen · ${tags} / 30 Hashtags`; }
 $('sp_proj').addEventListener('input', e => { if (e.target.id == 'pj_name') { SP.name = e.target.value; } if (e.target.id == 'pj_cap') { SP.caption = e.target.value; capCount(); }
   if (e.target.id == 'pj_sl') { SP.slides = +e.target.value; e.target.nextElementSibling.textContent = SP.slides; sFitView(); } });
@@ -1834,15 +1861,19 @@ async function xBackup(all) { if (all) sSave(true); toast('Sicherung wird gepack
   const out = {app: 'panora', v: 1, made: new Date().toISOString(), projects, photos, mine: all ? ((await kvGet('my-tpl')) || []) : undefined, brand: all ? BRAND : undefined, settings: all ? SET : undefined};
   const nm = (all ? 'Panora-Sicherung-' + new Date().toISOString().slice(0, 10) : (SP.name || 'Projekt').replace(/[^\wäöüÄÖÜß-]+/g, '_')) + '.panora.json';
   await xSave(nm, new Blob([JSON.stringify(out)], {type: 'application/json'})); }
-async function xRestore(file) { let o; try { o = JSON.parse(await file.text()); } catch { return toast('Diese Datei ist keine Panora-Sicherung.'); }
+async function xRestore(file) { if (file.size > 400 * 1024 * 1024) return toast('Die Datei ist zu groß für eine Panora-Sicherung.'); let o; try { o = JSON.parse(await file.text()); } catch { return toast('Diese Datei ist keine Panora-Sicherung.'); }
   if (!o || o.app != 'panora' || !Array.isArray(o.projects)) return toast('Diese Datei ist keine Panora-Sicherung.');
-  let n = 0; for (const [id, p] of Object.entries(o.photos || {})) { try { const blob = await dataToBlob(p.d); await kvSet('ph-' + id, {blob, w: p.w, h: p.h}); PH.delete(id); n++; } catch {} }
+  o.projects = o.projects.slice(0, 200).map(cleanProject).filter(Boolean); if (!o.projects.length) return toast('In der Datei war kein lesbares Projekt.');
+  let n = 0; for (const [id, p] of Object.entries(o.photos && typeof o.photos == 'object' ? o.photos : {}).slice(0, 3000)) { try {
+      if (!okId(id) || !p || typeof p.d != 'string' || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.d) || p.d.length > 60e6) continue;
+      const blob = await dataToBlob(p.d); const bm = await createImageBitmap(blob); const w = bm.width, h = bm.height; bm.close?.(); if (!w || !h || w > 12000 || h > 12000) continue;
+      await kvSet('ph-' + id, {blob, w, h}); PH.delete(id); n++; } catch {} }
   const idx = (await kvGet('sp-index')) || [];
-  for (const P of o.projects) { if (idx.some(x => x.id == P.id) && P.id != SP.id) P.name = P.name; await kvSet('sp-' + P.id, JSON.stringify(P));
+  for (const P of o.projects) { await kvSet('sp-' + P.id, JSON.stringify(P));
     const i = idx.findIndex(x => x.id == P.id), e = {id: P.id, name: P.name, updated: Date.now(), format: P.format, slides: P.slides}; i >= 0 ? idx[i] = e : idx.unshift(e); }
   await kvSet('sp-index', idx);
-  if (Array.isArray(o.mine) && o.mine.length) { const cur = (await kvGet('my-tpl')) || []; for (const t of o.mine) if (!cur.some(c => c.id == t.id)) cur.push(t); await kvSet('my-tpl', cur); MYT = cur; }
-  if (o.brand) { BRAND = Object.assign(BRAND, o.brand); saveBrand(); }
+  if (Array.isArray(o.mine) && o.mine.length) { const cur = (await kvGet('my-tpl')) || []; for (const t0 of o.mine.slice(0, 200)) { const P = t0 && cleanProject(t0.P); if (!P || !okId(t0.id)) continue; const t = {id: t0.id, n: String(t0.n || 'Vorlage').slice(0, 80), P}; if (!cur.some(c => c.id == t.id)) cur.push(t); } await kvSet('my-tpl', cur); MYT = cur; }
+  if (o.brand && typeof o.brand == 'object') { const b = o.brand; if (Array.isArray(b.colors)) BRAND.colors = [...new Set([...BRAND.colors, ...b.colors.filter(isColor)])].slice(0, 24); if (Array.isArray(b.fonts)) BRAND.fonts = b.fonts.filter(f => SFONTS.some(x => x[0] == f)).slice(0, 8); if (Array.isArray(b.logos)) BRAND.logos = [...new Set([...BRAND.logos, ...b.logos.filter(okId)])].slice(0, 20); saveBrand(); }
   await sOpen(o.projects[0], false); setMode('s'); toast(`${o.projects.length} Projekt${o.projects.length > 1 ? 'e' : ''} und ${n} Foto${n == 1 ? '' : 's'} geladen.`); iUI(); }
 document.body.insertAdjacentHTML('beforeend', '<input type="file" id="xfile" accept=".json,application/json" class="sr" hidden>');
 $('xfile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) xRestore(f); };
