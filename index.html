@@ -2,11 +2,12 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d6L8leHsVXC1yy+Y28lnXiRE75WaIo27HscxIFCeg0Y=' 'sha256-NoU/Dnbi5OGAquymXjfkFVOL2ah5I3rZbZm/RB0iugk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' blob: data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fMqIifU9acBUhlsKVl5bQky//V0I3vmqQ+PDVguZtgY=' 'sha256-NoU/Dnbi5OGAquymXjfkFVOL2ah5I3rZbZm/RB0iugk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' blob: data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Panora</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#ff5a36">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121214">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -130,6 +131,33 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .introbox h2{margin:0;font-family:'Fraunces',serif;font-size:26px}.introbox p{margin:0;color:var(--mute);line-height:1.5}
 .introic{width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,#ff5a36,#ff9db0);color:#fff;font-size:30px;display:flex;align-items:center;justify-content:center}
 .introdots{display:flex;gap:6px}.introdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.introdots i.on{background:var(--acc);width:22px;border-radius:4px}
+#appH,#appJ,#appM{display:block;min-height:calc(100vh - 66px);background:var(--stage)}
+.hbanner{position:relative;border-radius:24px;min-height:220px;padding:28px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;transition:background .4s}
+.hbanner h2{margin:0;font-family:'Fraunces',serif;font-size:clamp(28px,5vw,44px);line-height:1.05}.hbanner p{margin:6px 0 16px;opacity:.9}
+.hbanner button{background:rgba(0,0,0,.45);color:#fff;border-color:transparent;border-radius:999px;padding:0 20px}
+.hdots{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:6px}.hdots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.5);cursor:pointer}.hdots i.on{background:#fff}
+.hhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.hmore{border-radius:999px;height:34px;padding:0 14px;font-size:13px}
+.hrow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(170px,210px);gap:12px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}.hrow>*{scroll-snap-align:start}
+.phead2{display:flex;align-items:center;justify-content:space-between}.phead2 h2,.mpage>h2{margin:0;font-size:24px}.sub2{font-size:18px;margin:18px 0 0}
+.jmenu{left:auto;right:18px;color:#333;font-size:20px}.jacts{position:absolute;right:12px;top:58px;z-index:4;display:flex;flex-direction:column;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.2)}.jacts button{height:38px}
+.mcard{background:var(--bg);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}.mcard h3{margin:0;font-size:16px}.mcard .spane{padding:0!important;border:0!important;display:flex}
+.bnav{display:none}.hback{display:none}
+#plus{border:0;border-radius:24px;padding:0;max-width:460px;width:calc(100% - 24px)}.plusbox{display:flex;flex-direction:column;gap:8px;padding:20px}
+.pitem{display:flex;flex-direction:column;align-items:flex-start;gap:2px;height:auto;padding:12px 14px;text-align:left;border-radius:14px}.pitem small{color:var(--mute);font-weight:500}
+@media(max-width:900px){
+  header .mode{display:none}
+  body[data-mode=s] .hback,body[data-mode=p] .hback,body[data-mode=d] .hback{display:inline-flex;align-items:center;justify-content:center;width:40px;padding:0;font-size:26px}
+  body[data-mode=h] .bnav,body[data-mode=i] .bnav,body[data-mode=j] .bnav,body[data-mode=m] .bnav{display:grid}
+  body[data-mode=h],body[data-mode=i],body[data-mode=j],body[data-mode=m]{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  .bnav{position:fixed;left:0;right:0;bottom:0;z-index:20;grid-template-columns:repeat(5,1fr);align-items:center;background:var(--bg);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .bnav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;height:auto;padding:4px 0;color:var(--mute)}
+  .bnav button i{font-style:normal;font-size:22px;line-height:1}.bnav button.on{color:var(--ink);font-weight:800}
+  .bnav .bplus{justify-self:center;width:58px;height:58px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:32px;margin-top:-26px;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+  .ichips{top:0}
+  body[data-mode=s] #sadd{display:none}
+  body[data-mode=s] header h1,body[data-mode=p] header h1,body[data-mode=d] header h1{font-size:0;gap:0}
+  body[data-mode=s] header{flex-wrap:nowrap}
+}
 details.grp{border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:0 14px}
 details.grp>summary{list-style:none;cursor:pointer;padding:13px 0;font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center}
 details.grp>summary::-webkit-details-marker{display:none}
@@ -226,7 +254,7 @@ aside>*{flex:none}
   </aside>
 </div>
 <div class="app" id="appI" hidden><div class="ideas">
-  <section class="ihero"><div><h1>Wofür postest du heute?</h1><p>Such dir einen Anlass aus und tippe auf eine Idee. Sie öffnet sich im Studio, dort setzt du nur noch deine Fotos und Texte ein.</p></div>
+  <section class="ihero"><div><h1>Vorlagen für jeden Anlass</h1><p>Such dir einen Anlass aus und tippe auf eine Idee. Sie öffnet sich im Studio, dort setzt du nur noch deine Fotos und Texte ein.</p></div>
     <div class="row"><input type="search" id="iq" placeholder="Suchen, z. B. Geburtstag oder Reise" aria-label="Ideen durchsuchen"><button type="button" id="icontinue">Weiter im Studio</button><button type="button" id="iblank">Leeres Projekt</button></div></section>
   <nav class="ichips" id="icats" aria-label="Anlässe"></nav>
   <div id="igrid"></div></div></div>
@@ -993,7 +1021,7 @@ const EFFECTS = [
 ];
 
 // ---------- Einstellungen ----------
-const SDEF = {snap: true, guides: true, grid: false, safe: false, numbers: true, fmt: 'jpg', q: .95, scale: 1, autosave: true, start: 'i', hints: true};
+const SDEF = {snap: true, guides: true, grid: false, safe: false, numbers: true, fmt: 'jpg', q: .95, scale: 1, autosave: true, start: 'h', hints: true};
 let SET = Object.assign({}, SDEF);
 try { Object.assign(SET, JSON.parse(localStorage.getItem('panora-settings') || '{}')); } catch {}
 const saveSet = () => { try { localStorage.setItem('panora-settings', JSON.stringify(SET)); } catch {} };
@@ -1549,7 +1577,7 @@ function sSetUI() { $('sp_set').innerHTML = `${SETDEF.map(([k, l]) => `<label cl
   <h3>Export-Format</h3><div class="row"><button type="button" data-ef="jpg" class="${SET.fmt == 'jpg' ? 'on' : ''}">JPG</button><button type="button" data-ef="png" class="${SET.fmt == 'png' ? 'on' : ''}">PNG</button></div>
   ${sl('st_q', 'JPG-Qualität', .6, 1, .01, SET.q, v => Math.round(v * 100))}
   <h3>Export-Größe</h3><div class="row">${[[1, '1080 px (Instagram)'], [1.3333, '1440 px'], [2, '2160 px (Druck)']].map(([v, l]) => `<button type="button" data-es="${v}" class="${Math.abs(SET.scale - v) < .01 ? 'on' : ''}">${l}</button>`).join('')}</div>
-  <h3>Startbereich</h3><div class="row">${[['i', 'Ideen'], ['s', 'Studio'], ['d', 'Designs'], ['p', 'Panorama']].map(([v, l]) => `<button type="button" data-sm="${v}" class="${SET.start == v ? 'on' : ''}">${l}</button>`).join('')}</div>
+  <h3>Startbereich</h3><div class="row">${[['h', 'Start'], ['i', 'Vorlagen'], ['j', 'Projekte'], ['s', 'Studio'], ['d', 'Designs'], ['p', 'Panorama']].map(([v, l]) => `<button type="button" data-sm="${v}" class="${SET.start == v ? 'on' : ''}">${l}</button>`).join('')}</div>
   <div class="row"><button type="button" id="st_save">Jetzt speichern</button><button type="button" id="st_cache">Filter-Zwischenspeicher leeren</button><button type="button" id="st_reset">Einstellungen zurücksetzen</button></div>
   <p class="empty">Alles bleibt nur in diesem Browser. Nicht möglich in Claude: Videos, GIF-Bibliothek, KI-Objekte entfernen und direktes Posten zu Instagram.</p>`; }
 $('sp_set').addEventListener('change', e => { const k = e.target.id.slice(3); if (e.target.type == 'checkbox') { SET[k] = e.target.checked; saveSet(); sReq(); } if (e.target.id == 'st_q') { SET.q = +e.target.value; saveSet(); } });
@@ -1910,12 +1938,13 @@ const xMk = key => { if (key.startsWith('m:')) { const t = MYT.find(x => x.id ==
   const t = IALL[+key.slice(2)]; return t ? {n: t.n, P: t.mk()} : null; };
 function xThumb(c) { const r = xMk(c.dataset.ck); if (!r) return; const P = r.P, k = Math.min(520 / totalW(P), 300 / totalH(P)); c.width = Math.round(totalW(P) * k); c.height = Math.round(totalH(P) * k);
   const g = c.getContext('2d'); g.scale(k, k); drawProject(g, P, true); c.parentElement.dataset.n = P.slides > 1 ? `${P.slides} Slides` : P.format; }
-$('igrid').addEventListener('click', async e => {
-  const f = e.target.closest('button[data-fav]'); if (f) { e.stopImmediatePropagation(); const n = f.dataset.fav; FAV.has(n) ? FAV.delete(n) : FAV.add(n); saveFav(); return iUI(); }
+const xCardClick = async e => {
+  const f = e.target.closest('button[data-fav]'); if (f) { e.stopImmediatePropagation(); const n = f.dataset.fav; FAV.has(n) ? FAV.delete(n) : FAV.add(n); saveFav(); return S.mode == 'h' ? hUI() : iUI(); }
   const d = e.target.closest('button[data-del]'); if (d) { e.stopImmediatePropagation(); const i = MYT.findIndex(t => t.id == d.dataset.del); if (i < 0) return; const [t] = MYT.splice(i, 1); await kvSet('my-tpl', MYT); iUI();
     return toastUndo(`Vorlage „${t.n}“ gelöscht.`, async () => { MYT.splice(i, 0, t); await kvSet('my-tpl', MYT); iUI(); }); }
   const b = e.target.closest('button[data-key]'); if (!b) return; e.stopImmediatePropagation(); const r = xMk(b.dataset.key); if (!r) return;
-  await sOpen(r.P, true); setMode('s'); sTab('add'); requestAnimationFrame(sFitView); toast(`„${r.n}“ ist im Studio geöffnet. Tippe auf einen Fotorahmen und dann auf „Foto wählen“.`); }, true);
+  await sOpen(r.P, true); setMode('s'); sTab('add'); requestAnimationFrame(sFitView); toast(`„${r.n}“ ist im Studio geöffnet. Tippe auf einen Fotorahmen und dann auf „Foto wählen“.`); };
+$('igrid').addEventListener('click', xCardClick, true);
 
 // Projekt-Reiter: Sichern und Vorlage speichern
 const _sProjUI = sProjUI;
@@ -2004,6 +2033,142 @@ sSetUI = function () { _sSetUI(); $('sp_set').insertAdjacentHTML('beforeend', '<
 $('sp_set').addEventListener('click', e => { if (e.target.closest('#x_intro')) introOpen(); });
 setTimeout(() => { let seen = false; try { seen = !!localStorage.getItem('panora-intro'); } catch {} if (!seen) introOpen(); }, 900);
 
+// ================= Navigation: Start, Vorlagen, Projekte, Mehr + untere Leiste =================
+document.body.insertAdjacentHTML('beforeend', `
+<div class="app" id="appH" hidden><div class="ideas home">
+  <div class="hbanner" id="hbanner"></div>
+  <div id="hrecent"></div>
+  <div id="hsections"></div>
+</div></div>
+<div class="app" id="appJ" hidden><div class="ideas">
+  <div class="phead2"><h2>Meine Projekte</h2><button type="button" class="pri" id="jnew">Neues Projekt</button></div>
+  <div class="igrid" id="jgrid"></div>
+  <h2 class="sub2">Designs</h2><p class="empty">Deine Projekte aus dem Bereich Designs, zum Beispiel Looks 2027 und Jahresrückblick.</p><div class="row" id="jdecks"></div>
+  <h2 class="sub2">Panorama-Bearbeitung</h2><div class="row"><button type="button" id="jpano">Panorama öffnen</button></div>
+</div></div>
+<div class="app" id="appM" hidden><div class="ideas mpage">
+  <h2>Mehr</h2>
+  <section class="mcard"><h3>Sichern und Wiederherstellen</h3><p class="empty">Deine Fotos und Projekte liegen nur auf diesem Gerät. Sichere sie ab und zu als Datei, besonders vor einem Gerätewechsel oder einer Neuinstallation.</p>
+    <div class="row"><button type="button" class="pri" id="mbk">Alles sichern</button><button type="button" id="mload">Sicherung laden</button></div></section>
+  <section class="mcard"><h3>Werkzeuge</h3><div class="row"><button type="button" id="mpano">Panorama-Bearbeitung</button><button type="button" id="mdes">Designs (Looks und Jahresrückblick)</button><button type="button" id="mintro">Einführung ansehen</button></div></section>
+  <section class="mcard" id="mset"></section>
+  <section class="mcard" id="mbrand"></section>
+  <section class="mcard"><h3>Über Panora</h3><p class="empty">Panora läuft komplett auf deinem Gerät. Es gibt kein Konto und keinen Server, der deine Fotos speichert. Beim Export werden Standort- und Kameradaten aus den Fotos entfernt.</p></section>
+</div></div>
+<nav class="bnav" id="bnav" aria-label="Hauptmenü">
+  <button type="button" data-go="h"><i>⌂</i>Start</button><button type="button" data-go="i"><i>▦</i>Vorlagen</button>
+  <button type="button" class="bplus" id="bplus" aria-label="Neu erstellen">+</button>
+  <button type="button" data-go="j"><i>▤</i>Projekte</button><button type="button" data-go="m"><i>⚙</i>Mehr</button>
+</nav>
+<dialog id="plus"><div class="dlg plusbox"><div class="row"><h2 style="flex:1;margin:0">Neu erstellen</h2><button type="button" id="plusClose" aria-label="Schließen">×</button></div>
+  <button type="button" class="pitem" data-p="photos"><b>Fotos auswählen</b><small>Neues Karussell mit deinen Fotos</small></button>
+  <button type="button" class="pitem" data-p="collage"><b>Collage</b><small>Bis zu 9 Fotos automatisch angeordnet</small></button>
+  <button type="button" class="pitem" data-p="tpl"><b>Mit Vorlage starten</b><small>Über 60 Ideen für viele Anlässe</small></button>
+  <button type="button" class="pitem" data-p="blank"><b>Leere Leinwand</b><small>3 Slides im Format 4:5</small></button>
+  <button type="button" class="pitem" data-p="story"><b>Story 9:16</b><small>Eine leere Story</small></button>
+  <button type="button" class="pitem" data-p="pano"><b>Panorama</b><small>Ein breites Foto auf mehrere Slides verteilen</small></button>
+  <button type="button" class="pitem" data-p="cont"><b>Weiter bearbeiten</b><small>Zuletzt geöffnetes Projekt</small></button>
+</div></dialog>`);
+// Kopfzeile: neue Reiter und Zurück-Knopf
+$('mI').textContent = 'Vorlagen';
+$('mI').insertAdjacentHTML('beforebegin', '<button type="button" id="mH" role="tab">Start</button>');
+$('mS').insertAdjacentHTML('afterend', '<button type="button" id="mJ" role="tab">Projekte</button>');
+$('mD').insertAdjacentHTML('afterend', '<button type="button" id="mM" role="tab">Mehr</button>');
+document.querySelector('header h1').insertAdjacentHTML('beforebegin', '<button type="button" id="hback" class="hback" aria-label="Zurück zum Start">‹</button>');
+$('mH').onclick = () => setMode('h'); $('mJ').onclick = () => setMode('j'); $('mM').onclick = () => setMode('m');
+$('hback').onclick = () => setMode(navLast || 'h');
+let navLast = 'h';
+const _setMode = setMode;
+setMode = function (m) {
+  if (['h', 'i', 'j', 'm'].includes(m)) navLast = m;
+  for (const [k, id] of [['h', 'appH'], ['j', 'appJ'], ['m', 'appM']]) $(id).hidden = m != k;
+  _setMode(['h', 'j', 'm'].includes(m) ? 'x' + m : m); S.mode = m;
+  for (const [k, id] of [['h', 'mH'], ['j', 'mJ'], ['m', 'mM']]) $(id).classList.toggle('on', m == k);
+  document.body.dataset.mode = m;
+  document.querySelectorAll('#bnav [data-go]').forEach(b => b.classList.toggle('on', b.dataset.go == m));
+  if (m == 'h') hUI(); if (m == 'j') jUI(); if (m == 'm') mUI();
+  if (m == 's' || m == 'i') { /* Bereiche, die das Studio braucht, zurück in die Seitenleiste */ const a = document.querySelector('#appS aside'); for (const id of ['sp_brand', 'sp_set']) if ($(id).parentElement !== a) a.append($(id)); if (m == 's' && sCur == 'more') sTab('more'); }
+  scrollTo(0, 0); };
+// _setMode kennt "x…" nicht und blendet dann alle alten Bereiche aus. Danach den Modus richtig setzen.
+$('bnav').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) setMode(b.dataset.go); });
+
+// ---- Plus-Menü ----
+$('bplus').onclick = () => $('plus').showModal();
+$('plusClose').onclick = () => $('plus').close();
+$('plus').addEventListener('click', async e => { if (e.target === $('plus')) return $('plus').close(); const b = e.target.closest('[data-p]'); if (!b) return; $('plus').close(); const p = b.dataset.p;
+  const blank = (o = {}) => newProject(Object.assign({name: 'Neues Projekt', slides: 3, bg: {type: 'solid', c1: '#ffffff', c2: '#ff9db0', angle: 90, tex: 'paper', texColor: '#d9cfbf', per: false}}, o));
+  if (p == 'tpl') return setMode('i');
+  if (p == 'pano') return setMode('p');
+  if (p == 'cont') { setMode('s'); return requestAnimationFrame(sFitView); }
+  await sOpen(p == 'story' ? blank({name: 'Story', slides: 1, format: '9:16'}) : blank(), true); setMode('s'); requestAnimationFrame(sFitView);
+  if (p == 'photos') { sPickTarget = '__slides'; $('sfile').click(); }
+  if (p == 'collage') { sOpenG.add('Collage'); sTab('add'); sPickTarget = '__coll'; $('sfile').click(); } });
+
+// Fotos aus dem Plus-Menü: jedes Foto bekommt einen eigenen Slide
+const _sfileC2 = $('sfile').onchange;
+$('sfile').onchange = async e => { if (sPickTarget != '__slides') return _sfileC2(e); sPickTarget = null;
+  const files = [...e.target.files].filter(f => f.type.startsWith('image/')).slice(0, 20); e.target.value = ''; if (!files.length) return;
+  const pids = []; for (const f of files) { try { pids.push(await readPhoto(f)); } catch { toast('Ein Bild ließ sich nicht öffnen (HEIC bitte vorher in JPG umwandeln).'); } } if (!pids.length) return;
+  SP.slides = pids.length; SP.layers = pids.map((pid, i) => base({type: 'image', name: 'Foto ' + (i + 1), pid, crop: {x: .5, y: .5, z: 1}, x: i * SW, y: 0, w: SW, h: SH(SP)}));
+  sSel = null; sCommit(); sLayersUI(); sFitView(); sReq(); toast(`${pids.length} Foto${pids.length > 1 ? 's' : ''}, je ein Slide. Doppeltippe ein Foto, um den Ausschnitt zu ändern.`); };
+
+// ---- Start ----
+const HSECT = [['Collage', 'Collagen'], ['Feiertage', 'Festtage'], ['Jahreswechsel', 'Jahreswechsel'], ['Geburtstag', 'Geburtstag'], ['Reisen', 'Unterwegs'], ['Alltag', 'Alltag und Photo Dumps'], ['Liebe & Hochzeit', 'Liebe'], ['Business & Creator', 'Für Creator']];
+const HBAN = [
+  {t: 'Dein Jahr 2026', s: 'Vorlagen für deinen Jahresrückblick', c: 'Jahreswechsel', g: 'linear-gradient(135deg,#1b1b3a,#6b2d5c 55%,#f2c14e)'},
+  {t: 'Collagen in Sekunden', s: 'Fotos wählen, Panora ordnet sie an', c: 'Collage', g: 'linear-gradient(135deg,#ff5a36,#ff9db0)'},
+  {t: 'Frohe Festtage', s: 'Karten und Karussells für Weihnachten', c: 'Feiertage', g: 'linear-gradient(135deg,#16402c,#a4161a)'},
+];
+let hBan = 0, hBanT = 0;
+function hBanner() { const b = HBAN[hBan]; $('hbanner').style.background = b.g;
+  $('hbanner').innerHTML = `<div><h2>${esc(b.t)}</h2><p>${esc(b.s)}</p><button type="button" id="hbgo">Vorlagen ansehen</button></div><div class="hdots">${HBAN.map((_, i) => `<i class="${i == hBan ? 'on' : ''}" data-hb="${i}"></i>`).join('')}</div>`; }
+$('hbanner').addEventListener('click', e => { const d = e.target.closest('[data-hb]'); if (d) { hBan = +d.dataset.hb; return hBanner(); } if (e.target.closest('#hbgo')) { iCat = HBAN[hBan].c; setMode('i'); iUI(); } });
+async function hUI() { hBanner(); clearInterval(hBanT); hBanT = setInterval(() => { if (S.mode != 'h') return clearInterval(hBanT); hBan = (hBan + 1) % HBAN.length; hBanner(); }, 6000);
+  const card = (t, key) => `<div class="icw"><button type="button" class="icard" data-key="${esc(key)}"><span class="ithumb"><canvas data-ck="${esc(key)}"></canvas></span><b>${esc(t.n)}</b><small>${esc(t.d)}</small></button><button type="button" class="ifav${FAV.has(t.n) ? ' on' : ''}" data-fav="${esc(t.n)}" aria-label="Favorit">${FAV.has(t.n) ? '♥' : '♡'}</button></div>`;
+  $('hsections').innerHTML = HSECT.map(([c, title]) => { const list = IALL.map((t, i) => [t, i]).filter(([t]) => t.c == c).slice(0, 6); if (!list.length) return '';
+    return `<section class="iblock"><div class="hhead"><h2>${esc(title)}</h2><button type="button" class="hmore" data-cat="${esc(c)}">Alle ansehen ›</button></div><div class="hrow">${list.map(([t, i]) => card(t, 'i:' + i)).join('')}</div></section>`; }).join('');
+  const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); xThumb(e.target); }), {rootMargin: '300px'});
+  $('hsections').querySelectorAll('canvas[data-ck]').forEach(c => io.observe(c));
+  const idx = ((await kvGet('sp-index')) || []).slice(0, 8);
+  $('hrecent').innerHTML = idx.length ? `<section class="iblock"><div class="hhead"><h2>Weiter bearbeiten</h2><button type="button" class="hmore" data-gop="j">Alle Projekte ›</button></div><div class="hrow">${idx.map(p => jCard(p)).join('')}</div></section>` : '';
+  jThumbs($('hrecent')); }
+$('hsections').addEventListener('click', e => { const m = e.target.closest('.hmore'); if (m) { iCat = m.dataset.cat; setMode('i'); iUI(); } });
+$('hsections').addEventListener('click', e => xCardClick(e), true);
+$('hrecent').addEventListener('click', e => { if (e.target.closest('[data-gop]')) setMode('j'); });
+
+// ---- Projekte ----
+const jCard = p => `<div class="icw"><button type="button" class="icard" data-jo="${esc(p.id)}"><span class="ithumb"><canvas data-jt="${esc(p.id)}"></canvas></span><b>${esc(p.name || 'Projekt')}</b><small>${esc(p.format || '')} · ${esc(p.slides || 1)} ${p.slides == 1 ? 'Slide' : 'Slides'}${p.updated ? ' · ' + new Date(p.updated).toLocaleDateString('de-DE') : ''}</small></button>
+  <button type="button" class="ifav jmenu" data-jm="${esc(p.id)}" aria-label="Projekt-Aktionen">⋯</button></div>`;
+async function jThumbs(root) { for (const c of root.querySelectorAll('canvas[data-jt]')) { const raw = c.dataset.jt == SP?.id ? JSON.stringify(SP) : await kvGet('sp-' + c.dataset.jt); if (!raw) continue;
+    let P; try { P = JSON.parse(raw); } catch { continue; } await Promise.all(P.layers.filter(L => L.pid).map(L => loadPhoto(L.pid)));
+    const k = Math.min(520 / totalW(P), 300 / totalH(P)); c.width = Math.round(totalW(P) * k); c.height = Math.round(totalH(P) * k); const g = c.getContext('2d'); g.scale(k, k); drawProject(g, P, false); } }
+async function jUI() { if (SP) sSave(true); await new Promise(r => setTimeout(r, 350)); const idx = (await kvGet('sp-index')) || [];
+  $('jgrid').innerHTML = idx.length ? idx.map(jCard).join('') : '<p class="empty">Noch keine Projekte. Tippe auf „Neues Projekt“ oder such dir eine Vorlage aus.</p>'; jThumbs($('jgrid'));
+  const names = {looks2027: 'Looks 2027', jr2026: 'Jahresrückblick 2026'}; const ids = [...new Set(['looks2027', 'jr2026', ...Object.keys(decks)])];
+  $('jdecks').innerHTML = ids.map(id => `<button type="button" data-deck="${esc(id)}">${esc(decks[id]?.name || names[id] || id)}</button>`).join(''); }
+$('jnew').onclick = () => $('plus').showModal();
+$('jpano').onclick = () => setMode('p');
+$('jdecks').addEventListener('click', e => { const b = e.target.closest('[data-deck]'); if (!b) return; setMode('d'); const s = $('ddeck'); if ([...s.options].some(o => o.value == b.dataset.deck)) { s.value = b.dataset.deck; s.dispatchEvent(new Event('change')); } });
+async function jOpen(id) { const raw = id == SP?.id ? null : await kvGet('sp-' + id); if (raw) await sOpen(JSON.parse(raw)); setMode('s'); requestAnimationFrame(sFitView); }
+for (const root of ['jgrid', 'hrecent']) $(root).addEventListener('click', async e => {
+  const o = e.target.closest('[data-jo]'); if (o) return jOpen(o.dataset.jo);
+  const m = e.target.closest('[data-jm]'); if (!m) return; const id = m.dataset.jm; const w = m.closest('.icw'); if (w.querySelector('.jacts')) return w.querySelector('.jacts').remove();
+  w.insertAdjacentHTML('beforeend', `<div class="jacts"><button type="button" data-ja="open">Öffnen</button><button type="button" data-ja="ren">Umbenennen</button><button type="button" data-ja="dup">Duplizieren</button><button type="button" data-ja="del">Löschen</button></div>`);
+  w.querySelector('.jacts').onclick = async ev => { const a = ev.target.closest('[data-ja]')?.dataset.ja; if (!a) return; const raw = id == SP?.id ? JSON.stringify(SP) : await kvGet('sp-' + id); if (!raw) return; const P = JSON.parse(raw);
+    if (a == 'open') return jOpen(id);
+    if (a == 'ren') { const n = prompt('Neuer Name:', P.name); if (!n) return; P.name = n.slice(0, 120); if (id == SP?.id) SP.name = P.name; await kvSet('sp-' + id, JSON.stringify(P)); const idx = (await kvGet('sp-index')) || []; const it = idx.find(x => x.id == id); if (it) it.name = P.name; await kvSet('sp-index', idx); }
+    if (a == 'dup') { P.id = 'S' + Date.now().toString(36); P.name += ' (Kopie)'; await sOpen(P, true); setMode('j'); return toast('Projekt dupliziert.'); }
+    if (a == 'del') { if (id == SP?.id) { toast('Das geöffnete Projekt kann nicht gelöscht werden. Öffne vorher ein anderes.'); return; } const idx = ((await kvGet('sp-index')) || []).filter(x => x.id != id); await kvSet('sp-index', idx); await kvSet('sp-' + id);
+      toastUndo('Projekt gelöscht.', async () => { await kvSet('sp-' + id, raw); const i2 = (await kvGet('sp-index')) || []; i2.unshift({id, name: P.name, updated: P.updated, format: P.format, slides: P.slides}); await kvSet('sp-index', i2); jUI(); }); }
+    S.mode == 'h' ? hUI() : jUI(); }; });
+
+// ---- Mehr / Einstellungen ----
+function mUI() { $('mset').append($('sp_set')); $('mbrand').append($('sp_brand')); $('sp_set').hidden = false; $('sp_brand').hidden = false; sSetUI(); sBrandUI(); }
+$('mbk').onclick = () => xBackup(true); $('mload').onclick = () => $('xfile').click();
+$('mpano').onclick = () => setMode('p'); $('mdes').onclick = () => setMode('d'); $('mintro').onclick = () => introOpen();
+INTRO[1] = ['1. Starten', 'Auf „Start“ und unter „Vorlagen“ findest du Ideen für viele Anlässe. Mit dem runden Plus legst du direkt mit eigenen Fotos los.', '＋'];
+INTRO[3] = ['3. Speichern und posten', '„Exportieren“ erzeugt fertige Bilder in Instagram-Größe. Unter „Projekte“ findest du alles wieder, unter „Mehr“ sicherst du deine Arbeit als Datei.', '⬇'];
+
 // ---------- Bereich wechseln ----------
 function setMode(m){S.mode=m;$('appI').hidden=m!='i';$('mI').classList.toggle('on',m=='i');$('appP').hidden=m!='p';$('appD').hidden=m!='d';$('appS').hidden=m!='s';$('mP').classList.toggle('on',m=='p');$('mD').classList.toggle('on',m=='d');$('mS').classList.toggle('on',m=='s');document.querySelectorAll('.sOnly').forEach(e=>e.hidden=m!='s');
   $('mP').setAttribute('aria-selected',m=='p');$('mD').setAttribute('aria-selected',m=='d');
@@ -2017,8 +2182,8 @@ function start(data){
   if(data&&data.deckId){deckId=data.deckId;dPage=data.dPage|0}
   syncUI();updUndo();setMode(data&&data.S&&data.S.mode?S.mode:(SET.start||'s'));req();refreshThumbs();dInit();sInit().then(()=>{if(S.mode=='s'){sFitView()}});
   new ResizeObserver(req).observe($('wrap'));
-  document.fonts?.ready.then(()=>{req();refreshThumbs();iUI();if(S.mode=='d'&&deck())dAll()});
-  Promise.all([...FONTS.map(f=>f.f.replace('{s}','40')),"400 40px Anton","800 40px Unbounded","800 40px Syne","700 40px 'DM Sans'","700 40px 'Playfair Display'"].map(f=>document.fonts?.load(f,'Aa20')).filter(Boolean)).then(()=>{req();refreshThumbs();iUI();if(S.mode=='d'&&deck())dAll();sReq();sTplUI&&sCur=='tpl'&&sTplUI()}).catch(()=>{});
+  document.fonts?.ready.then(()=>{req();refreshThumbs();iUI();if(S.mode=='h')hUI();if(S.mode=='d'&&deck())dAll()});
+  Promise.all([...FONTS.map(f=>f.f.replace('{s}','40')),"400 40px Anton","800 40px Unbounded","800 40px Syne","700 40px 'DM Sans'","700 40px 'Playfair Display'"].map(f=>document.fonts?.load(f,'Aa20')).filter(Boolean)).then(()=>{req();refreshThumbs();iUI();if(S.mode=='h')hUI();if(S.mode=='d'&&deck())dAll();sReq();sTplUI&&sCur=='tpl'&&sTplUI()}).catch(()=>{});
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
