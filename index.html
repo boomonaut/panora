@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fMqIifU9acBUhlsKVl5bQky//V0I3vmqQ+PDVguZtgY=' 'sha256-NoU/Dnbi5OGAquymXjfkFVOL2ah5I3rZbZm/RB0iugk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' blob: data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JAa4wQsChcpgpoezKWNHOcBYHA35WDDwmN2t3VDcZ0M=' 'sha256-NoU/Dnbi5OGAquymXjfkFVOL2ah5I3rZbZm/RB0iugk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' blob: data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Panora</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1430,7 +1430,7 @@ function sPropsNums() { const L = sLayer(); if (!L || sCur != 'prop') return; fo
 function sPropsUI() { if (sCur != 'prop') { if (sSel && innerWidth >= 900) sTab('prop'); return; } const L = sLayer(), el = $('sp_prop');
   if (!L) { el.innerHTML = '<p class="empty">Tippe eine Ebene auf der Leinwand an oder füge unter „Hinzufügen“ etwas ein. Doppeltippen auf ein Foto öffnet den Zuschnitt.</p>'; return; }
   let h = `<b class="lname">${esc(L.name || L.type)}</b><div class="row"><button type="button" data-a="dup">Duplizieren</button><button type="button" data-a="lock">${L.locked ? 'Entsperren' : 'Sperren'}</button><button type="button" data-a="del">Löschen</button></div>`;
-  if (L.type == 'image') { h += `<div class="row"><button type="button" class="pri" data-a="replace">${L.pid ? 'Foto ersetzen' : 'Foto wählen'}</button><button type="button" data-a="crop" class="${sCrop ? 'on' : ''}">${sCrop ? 'Zuschnitt fertig' : 'Zuschneiden'}</button><button type="button" data-a="asbg">Als Hintergrund</button><button type="button" data-a="fit">Originalformat</button>${L.cg ? '<button type="button" data-a="coll">Collage-Layout</button><button type="button" data-a="cnext">Mit nächstem Feld tauschen</button>' : ''}</div>
+  if (L.type == 'image') { h += `<div class="row"><button type="button" class="pri" data-a="replace">${L.pid ? 'Foto ersetzen' : 'Foto wählen'}</button>${L.pid ? '<button type="button" data-a="unphoto">Foto entfernen</button>' : ''}<button type="button" data-a="crop" class="${sCrop ? 'on' : ''}">${sCrop ? 'Zuschnitt fertig' : 'Zuschneiden'}</button><button type="button" data-a="asbg">Als Hintergrund</button><button type="button" data-a="fit">Originalformat</button>${L.cg ? '<button type="button" data-a="coll">Collage-Layout</button><button type="button" data-a="cnext">Mit nächstem Feld tauschen</button>' : ''}</div>
     ${L.pid && L.crop ? sl('p_cz', 'Zoom im Rahmen', 1, 6, .01, L.crop.z, v => v.toFixed(1) + '×') : ''}
     <h3>Form</h3><div class="row">${[['rect', 'Rechteck'], ['circle', 'Kreis'], ['arch', 'Bogen'], ['heart', 'Herz'], ['star', 'Stern'], ['blob', 'Klecks'], ['triangle', 'Dreieck']].map(([k, n]) => `<button type="button" data-mask="${k}" class="${(L.mask || 'rect') == k ? 'on' : ''}">${n}</button>`).join('')}</div>
     <h3>Effekte und Filter</h3><h4>Effekt</h4><div class="row">${EFFECTS.map(([k, n]) => `<button type="button" data-fx="${k}" class="${(L.fx || 'none') == k ? 'on' : ''}">${n}</button>`).join('')}</div>
@@ -1950,8 +1950,11 @@ $('igrid').addEventListener('click', xCardClick, true);
 const _sProjUI = sProjUI;
 sProjUI = async function () { await _sProjUI(); $('sp_proj').insertAdjacentHTML('beforeend', grp(`<h3>Sichern und Vorlagen</h3><p class="empty">Deine Fotos und Projekte liegen nur in diesem Browser. Mit einer Sicherungsdatei gehen sie nicht verloren und du kannst sie auf ein anderes Gerät mitnehmen.</p>
   <div class="row"><button type="button" class="pri" id="x_bk1">Dieses Projekt sichern</button><button type="button" id="x_bkA">Alles sichern</button><button type="button" id="x_load">Sicherung laden</button></div>
-  <div class="row"><button type="button" id="x_tpl">Als eigene Vorlage speichern</button></div>`)); };
+  <div class="row"><button type="button" id="x_tpl">Als eigene Vorlage speichern</button><button type="button" id="x_unall">Alle Fotos entfernen</button></div><p class="empty">„Alle Fotos entfernen“ leert jeden Fotorahmen. Die Vorlage mit Texten und Rahmen bleibt.</p>`)); };
 $('sp_proj').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.id == 'x_unall') { const fr = SP.layers.filter(l => l.type == 'image' && l.pid); if (!fr.length) return toast('In diesem Projekt sind keine Fotos.'); const old = fr.map(l => [l, l.pid, l.crop]);
+    fr.forEach(l => { delete l.pid; l.crop = {x: .5, y: .5, z: 1}; }); sCrop = false; sCommit(); sReq(); sPropsUI();
+    return toastUndo(`${fr.length} Foto${fr.length > 1 ? 's' : ''} entfernt. Die Rahmen bleiben.`, () => { old.forEach(([l, pid, c]) => { l.pid = pid; l.crop = c; }); sCommit(); sReq(); sPropsUI(); }); }
   if (b.id == 'x_bk1') xBackup(false); if (b.id == 'x_bkA') xBackup(true); if (b.id == 'x_load') $('xfile').click(); if (b.id == 'x_tpl') xSaveTpl(); });
 
 // ---- 3. Collage-Fotos per Ziehen tauschen ----
@@ -2000,6 +2003,9 @@ sPropsUI = function () { _sPropsUI(); const L = sLayer(), el = $('sp_prop'); if 
   if (add) { const tmp = document.createElement('div'); tmp.innerHTML = grp(add); const first = el.querySelector('details.grp'); [...tmp.children].forEach(n => { n.dataset.xadd = 1; first ? el.insertBefore(n, first) : el.append(n); }); }
   if (L.type == 'image') { const fx = el.querySelector('details[data-g="Effekte und Filter"]'); if (fx) fx.insertAdjacentHTML('beforeend', '<div class="row" data-xadd="1"><button type="button" class="pri" id="x_fxall">Auf alle Fotos anwenden</button></div><p class="empty">Übernimmt Effekt, Filter, Anpassungen und Körnung für jedes Foto im Projekt. So wirkt dein Feed einheitlich.</p>'); } };
 sOpenG.add('Text-Stile'); sOpenG.add('Farben aus dem Foto'); sOpenG.add('Sichern und Vorlagen');
+pEl.addEventListener('click', e => { const b = e.target.closest('button[data-a="unphoto"]'); const L = sLayer(); if (!b || !L || !L.pid) return; e.stopImmediatePropagation();
+  const pid = L.pid, crop = L.crop; delete L.pid; L.crop = {x: .5, y: .5, z: 1}; sCrop = false; sCommit(); sPropsUI(); sReq();
+  toastUndo('Foto entfernt. Der Rahmen bleibt für ein neues Foto.', () => { L.pid = pid; L.crop = crop; sCommit(); sPropsUI(); sReq(); }); }, true);
 pEl.addEventListener('click', e => { const b = e.target.closest('button'); const L = sLayer(); if (!b || !L) return; let hit = true;
   if (b.dataset.ts != null) { const p = Object.assign({}, TSTYLES[+b.dataset.ts][1]), k = p.k || 1; delete p.k; if (L.baseSize == null) L.baseSize = L.size; Object.assign(L, JSON.parse(JSON.stringify(p))); L.size = Math.round(L.baseSize * k); if (!p.bg) L.bg = false; toast(`Stil „${TSTYLES[+b.dataset.ts][0]}“ angewendet.`); }
   else if (b.dataset.pbg) { SP.bg = Object.assign({}, SP.bg, {type: 'solid', c1: b.dataset.pbg}); toast('Hintergrund angepasst.'); }
